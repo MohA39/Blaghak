@@ -1,0 +1,478 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:reader.ViewModels"
+		xmlns:lang="using:reader.Lang"
+		xmlns:converter="using:Avalonia.Controls.Converters"
+		xmlns:types="clr-namespace:reader.API.Types"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
+        x:Class="reader.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/favicon.ico"
+        Title="بلاغك"
+		Width="1600"
+		Height="800">
+
+	<Design.DataContext>
+		<!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+		<vm:MainWindowViewModel/>
+	</Design.DataContext>
+
+	<Window.Styles>
+		<Style Selector="TabControl /template/ ItemsPresenter#PART_ItemsPresenter > WrapPanel">
+			<Setter Property="Background" Value="#FF202225"/>
+		</Style>
+		<Style Selector="TabControl[TabStripPlacement=Left]">
+			<Setter Property="Padding" Value="0"/>
+		</Style>
+		<Style Selector="TabControl[TabStripPlacement=Left] TabItem">
+			<Setter Property="MinWidth" Value="160"/>
+		</Style>
+
+		<Style Selector="TextBox">
+			<Setter Property="Margin" Value="5"/>
+		</Style>
+	</Window.Styles>
+
+	<Window.Resources>
+		<DropShadowDirectionEffect x:Key="GlowEffect" BlurRadius="15" ShadowDepth="0" Color="#007ACC" Opacity="0.4"/>
+		<converter:EnumToBoolConverter x:Key="EnumToBoolConverter"/>
+		<!-- Surfaces -->
+		<SolidColorBrush x:Key="Bg0" Color="#121214"/>
+		<SolidColorBrush x:Key="Card" Color="#1B1C20"/>
+		<SolidColorBrush x:Key="Subtle" Color="#16171A"/>
+		<SolidColorBrush x:Key="Stroke" Color="#2A2B31"/>
+
+		<!-- Text -->
+		<SolidColorBrush x:Key="TextPrimary" Color="#ECEDEE"/>
+		<SolidColorBrush x:Key="TextSecondary" Color="#A7ADB4"/>
+
+		<!-- Accents -->
+		<SolidColorBrush x:Key="Accent" Color="#4FC3F7"/>
+		<SolidColorBrush x:Key="AccentSoft" Color="#334FC3F7"/>
+		<SolidColorBrush x:Key="Magenta" Color="#C586C0"/>
+		<SolidColorBrush x:Key="Amber" Color="#E5B567"/>
+
+
+		<!-- Scroll fades -->
+		<LinearGradientBrush x:Key="TopFade" StartPoint="0,0" EndPoint="0,1">
+			<GradientStop Color="#AA121214" Offset="0"/>
+			<GradientStop Color="#00121214" Offset="1"/>
+		</LinearGradientBrush>
+		<LinearGradientBrush x:Key="BottomFade" StartPoint="0,1" EndPoint="0,0">
+			<GradientStop Color="#AA121214" Offset="0"/>
+			<GradientStop Color="#00121214" Offset="1"/>
+		</LinearGradientBrush>
+	</Window.Resources>
+	<Grid RowDefinitions="*,Auto">
+		<TabControl TabStripPlacement="Left" SelectedIndex="{Binding SelectedTabIndex}" Grid.Row="0" Grid.RowSpan="2" >
+
+			<TabItem Header="{x:Static lang:Resources.ReportsTab}" Foreground="#FF72767D" FontSize="18" HorizontalContentAlignment="Right" >
+				<Grid RowDefinitions="Auto,*">
+					<Expander VerticalAlignment="Top" Header="{x:Static lang:Resources.Filtering}" FlowDirection="RightToLeft" FontWeight="Bold">
+						<Grid RowDefinitions="*,*" ColumnDefinitions="200,200,100,200,200" Margin="5">
+							<TextBlock Grid.Row="0" Grid.Column="0"
+									   VerticalAlignment="Center" Text="{x:Static lang:Resources.FilteringTitle_Label}"/>
+							<TextBox Grid.Row="0" Grid.Column="1" Width="200" Text="{Binding SearchBarText}" />
+							<TextBlock Grid.Row="1" Grid.Column="0"
+							VerticalAlignment="Center" Text="{x:Static lang:Resources.FilteringRegion_Label}"></TextBlock>
+							<ComboBox SelectedIndex="{Binding RegionFilterSelectedIndex}" MaxDropDownHeight="100" Grid.Row="1" Grid.Column="1" Width="200" ItemsSource="{Binding ArabicRegions}"/>
+
+							<TextBlock Grid.Row="0" Grid.Column="3" VerticalAlignment="Center" Text="{x:Static lang:Resources.FilteringStatus_Label}"></TextBlock>
+							<ComboBox SelectedIndex="{Binding StatusFilterSelectedIndex}" MaxDropDownHeight="100" Grid.Row="0" Grid.Column="4" Width="200" ItemsSource="{Binding ArabicActions}"/>
+
+						</Grid>
+					</Expander>
+
+					<DataGrid Margin="6" ItemsSource="{Binding Reports}"
+							  IsReadOnly="True"
+							  GridLinesVisibility="All"
+							  BorderThickness="1" BorderBrush="Gray"
+							  RowHeight="50"
+						  
+							  Name="dataGrid"
+							 CanUserSortColumns="False"
+							  DoubleTapped="DataGrid_DoubleTapped"
+							  Grid.Row="1" 
+							  HorizontalScrollBarVisibility="Disabled" FlowDirection="RightToLeft">
+
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="{x:Static lang:Resources.DataGrid_TitleColumn}"  Binding="{Binding Title}" Width="*"/>
+							<DataGridTextColumn Header="{x:Static lang:Resources.DataGrid_StatusColumn}" Binding="{Binding StatusArabic}" />
+							<DataGridTextColumn Header="{x:Static lang:Resources.DataGrid_LocationColumn}" Binding="{Binding Region}" />
+							<DataGridTextColumn Header="{x:Static lang:Resources.DataGrid_PriorityColumn}" Binding="{Binding Priority}"/>
+
+						</DataGrid.Columns>
+					</DataGrid>
+
+				</Grid>
+			</TabItem>
+
+			<TabItem Header="{x:Static lang:Resources.ViewReportTab}" IsEnabled="{Binding ViewReportEnabled}" HorizontalContentAlignment="Right">
+				<Border Background="{StaticResource Bg0}">
+					<!-- Outer scroll: extra bottom padding + no clip to avoid shadow/cutoff -->
+					<ScrollViewer
+						VerticalScrollBarVisibility="Auto"
+						HorizontalScrollBarVisibility="Disabled"
+						Padding="24,24,24,48"
+						ClipToBounds="False">
+
+						<!-- Grid instead of StackPanel to fix measure/scroll quirks -->
+						<Grid RowDefinitions="Auto">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="3*" />
+							</Grid.ColumnDefinitions>
+							<Grid.ColumnSpacing>24</Grid.ColumnSpacing>
+							<!--  Left Column  -->
+							<StackPanel Grid.Column="0" Spacing="16"  FlowDirection="RightToLeft">
+								<!-- Header / Metadata -->
+								<Border Classes="card">
+									<StackPanel Spacing="12">
+										<!-- Title -->
+										<TextBlock Text="{Binding SelectedReport.Title}"
+												   FontSize="22" FontWeight="Bold"
+												   Foreground="{StaticResource TextPrimary}"
+												   TextWrapping="Wrap" TextAlignment="Right" FlowDirection="RightToLeft"/>
+
+										<!-- Pills -->
+										<StackPanel Orientation="Horizontal" Spacing="8">
+											<Border Classes="pill"
+													Background="{StaticResource AccentSoft}"
+													BorderBrush="{StaticResource Accent}">
+												<TextBlock Text="{Binding SelectedReport.Category, Converter={StaticResource CrimeCategoryToLocalizedStringConverter}}"
+														   Foreground="{StaticResource TextPrimary}" />
+											</Border>
+											<Border Classes="pill"
+													Background="#33C586C0" BorderBrush="{StaticResource Magenta}">
+												<TextBlock Text="{Binding SelectedReport.Region, Converter={StaticResource RegionToLocalizedStringConverter}}"
+														   Foreground="{StaticResource TextPrimary}" />
+											</Border>
+											<Border Classes="pill"
+													Background="#33E5B567" BorderBrush="{StaticResource Amber}">
+												<TextBlock Text="{Binding SelectedReport.Priority}"
+														   Foreground="{StaticResource TextPrimary}" />
+											</Border>
+										</StackPanel>
+
+										<!-- Meta grid -->
+										<Grid ColumnDefinitions="*,2*" RowDefinitions="Auto,Auto, Auto" Margin="0,4,0,0">
+											<TextBlock Text="{x:Static lang:Resources.Created_Label}" Grid.Row="0" Grid.Column="0"
+													   Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold"/>
+											<TextBlock Grid.Row="0" Grid.Column="1"
+													   Text="{Binding SelectedReport.CreatedAt, StringFormat='F'}"
+													   Foreground="{StaticResource TextPrimary}" />
+
+											<TextBlock Text="{x:Static lang:Resources.Channel_Label}" Grid.Row="1" Grid.Column="0"
+													   Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold" />
+											<TextBlock Grid.Row="1" Grid.Column="1"
+													   Text="{Binding SelectedReport.Channel}"
+													   Foreground="{StaticResource TextPrimary}" />
+											
+											<TextBlock Text="{x:Static lang:Resources.Address_Label}" Grid.Row="2" Grid.Column="0"
+											Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold" />
+											<TextBlock Grid.Row="2" Grid.Column="1"
+													   Text="{Binding SelectedReport.Address, TargetNullValue='{x:Static lang:Resources.UnspecifiedPlaceholder_Label}'}"
+													   Foreground="{StaticResource TextPrimary}" />
+										</Grid>
+
+										<!-- Reporter -->
+										<StackPanel Spacing="6" Margin="0,6,0,0" >
+											<TextBlock Text="{x:Static lang:Resources.Reporter_Label}" FontWeight="Bold" Foreground="{StaticResource Magenta}" />
+											<StackPanel Spacing="5">
+												<TextBlock Text="{Binding SelectedReport.FullName, TargetNullValue='{x:Static lang:Resources.UnspecifiedPlaceholder_Label}'}"
+														   Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" Margin="0, 0, 0, 10"/>
+												<TextBlock Text="{x:Static lang:Resources.GovernmentID_Label}" Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold"/>
+												<TextBlock Text="{Binding SelectedReport.GovId, TargetNullValue='{x:Static lang:Resources.UnspecifiedPlaceholder_Label}'}" Foreground="{StaticResource TextPrimary}" Margin="0, 0, 0, 10"/>
+												<TextBlock Text="{x:Static lang:Resources.PhoneNumber_Label}" Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold" />
+												<TextBlock Text="{Binding SelectedReport.Phone, TargetNullValue='{x:Static lang:Resources.UnspecifiedPlaceholder_Label}'}" Foreground="{StaticResource TextPrimary}"/>
+											</StackPanel>
+										</StackPanel>
+									</StackPanel>
+								</Border>
+
+								<!-- Attachments -->
+								<Border Classes="card">
+									<StackPanel Spacing="8">
+										<TextBlock Text="{x:Static lang:Resources.Attachments_Label}" FontWeight="Bold"
+												   Foreground="{StaticResource Magenta}"/>
+										<ItemsControl ItemsSource="{Binding SelectedReport.Files}">
+											<ItemsControl.ItemTemplate>
+												<DataTemplate>
+													<Border Background="{StaticResource Subtle}" CornerRadius="8"
+															BorderBrush="{StaticResource Stroke}" BorderThickness="1"
+															Padding="8" Margin="0,4,0,0">
+														<TextBlock Text="{Binding Filename}" Foreground="{StaticResource Accent}"
+																   Cursor="Hand" TextWrapping="Wrap" Tapped="TextBlock_Tapped_1"/>
+													</Border>
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+									</StackPanel>
+								</Border>
+							</StackPanel>
+
+							<!--  Right Column  -->
+							<Grid RowDefinitions="*, Auto, *" Grid.Column="1" Margin="0,0,30,0" FlowDirection="RightToLeft">
+								<!-- Report Body as contained scrollable card -->
+								<Border Classes="card" Padding="0" Grid.Row="0">
+									<Grid RowDefinitions="Auto,*">
+										<Border Padding="16,14">
+											<TextBlock Text="{x:Static lang:Resources.ReportBody_Label}" FontWeight="Bold"
+													   Foreground="{StaticResource TextPrimary}"/>
+										</Border>
+
+										<!-- Inner scroll: body content -->
+										<Grid Grid.Row="1">
+											<Border Background="{StaticResource Subtle}">
+												<ScrollViewer VerticalScrollBarVisibility="Auto"
+															  HorizontalScrollBarVisibility="Disabled"
+															  MaxHeight="400"
+															  Padding="0,2,0,2">
+
+													<TextBlock 														
+														Foreground="{StaticResource TextPrimary}"
+														TextWrapping="Wrap"
+														LineHeight="22"
+														FlowDirection="RightToLeft" Padding="10" Text="{Binding ReportBody}" MinHeight="200">
+													</TextBlock>
+
+
+
+												</ScrollViewer>
+											</Border>
+
+											<!-- soft fades hinting scrollability -->
+											<Rectangle Height="14" VerticalAlignment="Top"
+													   IsHitTestVisible="False" Fill="{StaticResource TopFade}"/>
+											<Rectangle Height="14" VerticalAlignment="Bottom"
+													   IsHitTestVisible="False" Fill="{StaticResource BottomFade}"/>
+										</Grid>
+									</Grid>
+								</Border>
+								<Grid ColumnDefinitions="Auto, Auto, Auto" VerticalAlignment="Center" Grid.Row="1">
+									<TextBlock Text="{x:Static lang:Resources.Original_Toggle}" VerticalAlignment="Center"></TextBlock>
+									<ToggleSwitch IsChecked="{Binding SummaryToggleChecked}" OnContent="" OffContent="" Grid.Column="1" HorizontalAlignment="Center" Margin="8,0,0,0"/>
+									<TextBlock Text="{x:Static lang:Resources.Summary_Toggle}" VerticalAlignment="Center" Grid.Column="2" ></TextBlock>
+
+								</Grid>
+								<!-- Comments card -->
+								<Border Classes="card" Grid.Row="2" >
+									<Grid RowDefinitions="Auto,200,Auto" >
+										<TextBlock Text="{x:Static lang:Resources.OfficerComments_Label}" FontWeight="Bold"
+												   Foreground="{StaticResource TextPrimary}" Margin="0, 8, 0, 8" />
+
+										<Border CornerRadius="12" ClipToBounds="True" Grid.Row="1">
+											<ListBox
+												ItemsSource="{Binding SelectedReport.Comments}"
+												ScrollViewer.VerticalScrollBarVisibility="Auto"
+												HorizontalAlignment="Stretch"
+												Padding="0,6,0,6"
+												x:Name="CommentsListBox"
+												BorderThickness="0">
+
+												<ListBox.Styles>
+													<Style Selector="ListBox ListBoxItem">
+														<Setter Property="IsHitTestVisible" Value="False" />
+														<Setter Property="Focusable" Value="False" />
+													</Style>
+												</ListBox.Styles>
+
+												<ListBox.ItemTemplate>
+													<DataTemplate>
+														<Border Background="{StaticResource Subtle}"
+																CornerRadius="8"
+																BorderBrush="{StaticResource Stroke}"
+																BorderThickness="1"
+																Padding="10" Margin="0,6,0,0">
+															<StackPanel Spacing="6">
+
+																<!-- Header row -->
+																<StackPanel Orientation="Horizontal" Spacing="8">
+																	<TextBlock Text="{Binding Author.TitledName}"
+																			   FontWeight="Bold"
+																			   Foreground="{StaticResource Accent}" FlowDirection="RightToLeft"/>
+																	<TextBlock Text="·" Foreground="{StaticResource TextSecondary}" />
+																	<TextBlock Text="{Binding Author.Department}"
+																			   Foreground="{StaticResource TextSecondary}" />
+																	<TextBlock Text="{Binding CreatedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}"
+																			   Foreground="{StaticResource TextSecondary}"
+																			   FontSize="11"
+																			   HorizontalAlignment="Right"/>
+																</StackPanel>
+
+																<!-- Action badge -->
+																<StackPanel Orientation="Horizontal" Spacing="6">
+																	<Border Background="{Binding Action, Converter={StaticResource ActionToColorConverter}}"
+																			CornerRadius="6" Padding="4,1">
+																		<TextBlock Text="{Binding Action, Converter={StaticResource ActionToLocalizedStringConverter }}"
+																				   Foreground="White"
+																				   FontSize="11"/>
+																	</Border>
+
+																	<!-- Conditional metadata -->
+																	<TextBlock Text="{Binding Status, Converter={StaticResource StatusToLocalizedStringConverter}}"
+																			   Foreground="{StaticResource TextPrimary}"
+																			   
+																			   IsVisible="{Binding Status, Converter={StaticResource NullToVisibility}}"/>
+																	<TextBlock Text="{Binding Priority}"
+																			   Foreground="{StaticResource TextPrimary}"
+																			   IsVisible="{Binding Priority, Converter={StaticResource NullToVisibility}}"/>
+																</StackPanel>
+
+																<!-- Comment text -->
+																<TextBlock Text="{Binding Text}"
+																		   TextWrapping="Wrap"
+																		   Foreground="{StaticResource TextPrimary}"
+																		   Margin="0,2,0,0"
+																		   IsVisible="{Binding Text, Converter={StaticResource NullToVisibility}}"/>
+															</StackPanel>
+														</Border>
+													</DataTemplate>
+												</ListBox.ItemTemplate>
+											</ListBox>
+										</Border>
+										<!-- Composer -->
+										<StackPanel Grid.Row="2" Spacing="8" Margin="0,8,0,0">
+											<TextBlock Text="{x:Static lang:Resources.AddAComment_Label}" Foreground="{StaticResource Magenta}" FontWeight="SemiBold" Margin="0, 8, 0, 8"/>
+											<!-- Wrap inputs in borders for consistent rounding -->
+											<Border Background="{StaticResource Subtle}" CornerRadius="8"
+													BorderBrush="{StaticResource Stroke}" BorderThickness="1" Padding="6">
+												<TextBox Text="{Binding NewCommentText}" AcceptsReturn="True" MinHeight="80"
+														 Background="{StaticResource Subtle}" BorderBrush="{StaticResource Subtle}"
+														 Foreground="{StaticResource TextPrimary}"/>
+											</Border>
+
+											<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+												<StackPanel Spacing="8">
+													<!-- Action selector -->
+													<ComboBox ItemsSource="{Binding ActionOptions}"
+															  SelectedItem="{Binding SelectedAction}"
+															   />
+
+													<!-- Priority input -->
+													<NumericUpDown
+															  IsVisible="{Binding SelectedAction.Type,
+                                  Converter={StaticResource EnumToBoolConverter},
+                                  ConverterParameter={x:Static types:ActionType.Priority}}" Minimum="0.0" Maximum="100.0" FormatString="0.00"  Value="{Binding SelectedPriority}"/>
+
+													<!-- Department input -->
+													<ComboBox ItemsSource="{Binding DepartmentOptions}"
+															  SelectedIndex="{Binding SelectedDepartmentIndex}"
+															  IsVisible="{Binding SelectedAction.Type,
+                                  Converter={StaticResource EnumToBoolConverter},
+                                  ConverterParameter={x:Static types:ActionType.Department}}"/>
+
+													<!-- Category input -->
+													<ComboBox ItemsSource="{Binding CategoryOptions}"
+															  SelectedIndex="{Binding SelectedCategoryIndex}"
+															  IsVisible="{Binding SelectedAction.Type,
+                                  Converter={StaticResource EnumToBoolConverter},
+                                  ConverterParameter={x:Static types:ActionType.Category}}" />
+												</StackPanel>
+
+												<Button Grid.Column="1" Content="{x:Static lang:Resources.SubmitComment_Button}"
+														Command="{Binding SubmitCommentCommand}"
+														Padding="12,8"
+														Background="{StaticResource Accent}" Foreground="#0E1113"
+														BorderBrush="{StaticResource Accent}" BorderThickness="1"
+														Cursor="Hand"/>
+											</Grid>
+										</StackPanel>
+									</Grid>
+								</Border>
+							</Grid>
+						</Grid>
+					</ScrollViewer>
+				</Border>
+			</TabItem>
+
+
+			<TabItem Header="{x:Static lang:Resources.GenerateReportTab}" Foreground="#FF72767D" HorizontalContentAlignment="Right">
+
+				<Border Background="{StaticResource Bg0}" >
+					
+					<Grid Margin="24,24,24,48">
+						
+						<StackPanel Width="900" HorizontalAlignment="Center" Spacing="16" FlowDirection="RightToLeft">
+
+							<TextBlock Text="{x:Static lang:Resources.GenerateReportTitle_Label}" FontWeight="Bold" FontSize="28" HorizontalAlignment="Center" Margin="0,0,0,32"/>
+							<!-- Timeframe card -->
+							<Border Classes="card">
+								<StackPanel Spacing="16">
+									<TextBlock Text="{x:Static lang:Resources.Timeframe_Label}"
+											   FontWeight="Bold"
+											   Foreground="{StaticResource TextPrimary}"/>
+
+									<!-- Preset ranges -->
+									<Border Background="{StaticResource Subtle}" CornerRadius="8"
+											BorderBrush="{StaticResource Stroke}" BorderThickness="1" Padding="6">
+										<ComboBox ItemsSource="{Binding TimeframeOptions}"
+												  SelectedIndex="{Binding AnalyticsSelectedTimeframe}"
+												  Background="{StaticResource Subtle}"
+												  BorderBrush="{StaticResource Subtle}"
+												  Foreground="{StaticResource TextPrimary}"
+												  HorizontalAlignment="Stretch"/>
+									</Border>
+
+									<!-- Manual date pickers: only visible when "Custom" is chosen -->
+									<Grid ColumnDefinitions="*,Auto,*"
+										  IsVisible="{Binding IsCustomTimeframe}">
+										<Border Background="{StaticResource Subtle}" CornerRadius="8"
+												BorderBrush="{StaticResource Stroke}" BorderThickness="1"
+												Padding="6" Grid.Column="0" Margin="0,0,8,0">
+											<DatePicker SelectedDate="{Binding AnalyticsStartDate}"
+														Foreground="{StaticResource TextPrimary}"
+														Background="{StaticResource Subtle}"
+														BorderBrush="{StaticResource Subtle}"
+														HorizontalAlignment="Stretch"/>
+										</Border>
+
+										<TextBlock Text="—" Grid.Column="1" VerticalAlignment="Center"
+												   Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center"/>
+
+										<Border Background="{StaticResource Subtle}" CornerRadius="8"
+												BorderBrush="{StaticResource Stroke}" BorderThickness="1"
+												Padding="6" Grid.Column="2" Margin="8,0,0,0">
+											<DatePicker SelectedDate="{Binding AnalyticsEndDate}"
+														Foreground="{StaticResource TextPrimary}"
+														Background="{StaticResource Subtle}"
+														BorderBrush="{StaticResource Subtle}"
+														HorizontalAlignment="Stretch"/>
+										</Border>
+									</Grid>
+								</StackPanel>
+							</Border>
+
+							<!-- Generate button -->
+							<Grid>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="Auto" />
+								</Grid.ColumnDefinitions>
+
+								<Button Grid.Column="1"
+										Content="{x:Static lang:Resources.GenerateReport_Button}"
+										Command="{Binding GenerateReportCommand}"
+										Padding="16,8"
+										Background="{StaticResource Accent}" Foreground="#0E1113"
+										BorderBrush="{StaticResource Accent}" BorderThickness="1"
+										Cursor="Hand"/>
+							</Grid>
+							<Border Classes="card">
+								<TextBlock Text="{Binding ReportGenerationStatusText}" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+							</Border>
+						</StackPanel>
+					</Grid>
+				</Border>
+
+			</TabItem>
+
+
+
+		</TabControl>
+
+	</Grid>
+</Window>

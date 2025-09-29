@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>بلاغك</title>
+  <link rel="icon" href="/assets/logo.png">
+  <link rel="stylesheet" href="/styles/styles.css">
+  <script type="text/javascript" src="/scripts/noble-hashes.min.js"></script>
+<script type="text/javascript" src="/scripts/noble-curves.min.js"></script>
+<script type="text/javascript" src="/scripts/noble-ciphers.min.js"></script>
+
+  <script type="text/javascript" src="scripts/localization.js"></script>
+  <script type="text/javascript" type="module"  src="scripts/cap.min.js"></script>
+    <script type="text/javascript" src="scripts/script.js"></script>
+</head>
+
+<body>
+  <header class="site-header wrap">
+    <div class="brand">
+      <img src="/assets/logo.png" alt="Portal logo" width="42" height="42" class="logo">
+      <span class="brand-name" data-i18n="submit.site.brand">Blaghak</span>
+    </div>
+    <nav aria-label="Primary">
+      <ul class="nav">
+        <li><a href="/index.html" data-i18n="submit.nav.home">Home</a></li>
+        <li><a href="/submit.html" aria-current="page" data-i18n="submit.nav.submit">Submit</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="card">
+      <h1 data-i18n="submit.form.title">Submit a confidential report</h1>
+      <p class="muted">
+        <span data-i18n="submit.form.requiredNote">Fields marked with</span>
+        <span aria-hidden="true" class="required-astrisk">*</span>
+        <span data-i18n="submit.form.requiredNoteSuffix">are required.</span>
+      </p>
+
+
+      <form enctype="multipart/form-data" novalidate>
+        <fieldset class="fieldset">
+          <legend data-i18n="submit.form.reportDetails.legend">Report details</legend>
+
+          <div class="field">
+            <label for="region">
+              <span data-i18n="submit.form.reportDetails.regionLabel">Region</span>
+              <span aria-hidden="true" class="required-astrisk">*</span>
+            </label>
+
+            <select id="region" name="region" required>
+              <option value="" selected data-i18n="submit.form.reportDetails.regionPlaceholder">Choose…</option>
+              <option value="Cairo" data-i18n="submit.form.reportDetails.regions.0">Cairo</option>
+              <option value="Alexandria" data-i18n="submit.form.reportDetails.regions.1">Alexandria</option>
+              <option value="Giza" data-i18n="submit.form.reportDetails.regions.2">Giza</option>
+              <option value="Port Said" data-i18n="submit.form.reportDetails.regions.3">Port Said</option>
+              <option value="Suez" data-i18n="submit.form.reportDetails.regions.4">Suez</option>
+              <option value="Damietta" data-i18n="submit.form.reportDetails.regions.5">Damietta</option>
+              <option value="Dakahlia" data-i18n="submit.form.reportDetails.regions.6">Dakahlia</option>
+              <option value="Sharqia" data-i18n="submit.form.reportDetails.regions.7">Sharqia</option>
+              <option value="Kafr El Sheikh" data-i18n="submit.form.reportDetails.regions.8">Kafr El Sheikh</option>
+              <option value="Gharbia" data-i18n="submit.form.reportDetails.regions.9">Gharbia</option>
+              <option value="Monufia" data-i18n="submit.form.reportDetails.regions.10">Monufia</option>
+              <option value="Qalyubia" data-i18n="submit.form.reportDetails.regions.11">Qalyubia</option>
+              <option value="Beheira" data-i18n="submit.form.reportDetails.regions.12">Beheira</option>
+              <option value="Ismailia" data-i18n="submit.form.reportDetails.regions.13">Ismailia</option>
+              <option value="Minya" data-i18n="submit.form.reportDetails.regions.14">Minya</option>
+              <option value="Beni Suef" data-i18n="submit.form.reportDetails.regions.15">Beni Suef</option>
+              <option value="Faiyum" data-i18n="submit.form.reportDetails.regions.16">Faiyum</option>
+              <option value="Asyut" data-i18n="submit.form.reportDetails.regions.17">Asyut</option>
+              <option value="Sohag" data-i18n="submit.form.reportDetails.regions.18">Sohag</option>
+              <option value="Qena" data-i18n="submit.form.reportDetails.regions.19">Qena</option>
+              <option value="Luxor" data-i18n="submit.form.reportDetails.regions.20">Luxor</option>
+              <option value="Aswan" data-i18n="submit.form.reportDetails.regions.21">Aswan</option>
+              <option value="Red Sea" data-i18n="submit.form.reportDetails.regions.22">Red Sea</option>
+              <option value="New Valley" data-i18n="submit.form.reportDetails.regions.23">New Valley</option>
+              <option value="Matrouh" data-i18n="submit.form.reportDetails.regions.24">Matrouh</option>
+              <option value="North Sinai" data-i18n="submit.form.reportDetails.regions.25">North Sinai</option>
+              <option value="South Sinai" data-i18n="submit.form.reportDetails.regions.26">South Sinai</option>
+            </select>
+            <span class="error" id="regionError" data-i18n="submit.form.errors.region" hidden>Please choose a region.</span>
+
+
+            <div class="field">
+              <label for="address" data-i18n="submit.form.reportDetails.addressLabel">Address</label>
+              <input id="address" name="address" type="text"
+                data-i18n-placeholder="submit.form.reportDetails.addressPlaceholder"
+                placeholder="Street, neighborhood, or nearest landmark" 
+                maxlength="200"
+                pattern=".{3,200}" />
+            </div>
+<span class="error" id="addressError" data-i18n="submit.form.errors.address" hidden>Address must be at least 3 characters.</span>
+            <div class="field">
+              <label for="content">
+                <span data-i18n="submit.form.reportDetails.descriptionLabel">Description</span>
+                <span aria-hidden="true" class="required-astrisk">*</span>
+              </label>
+              <textarea id="content" name="content" rows="10" required
+              minlength="15" maxlength="5000"
+                data-i18n-placeholder="submit.form.reportDetails.descriptionPlaceholder"
+                placeholder="Provide as much detail as safely possible. Avoid personal identifiers if anonymity is required."></textarea>
+                 <span class="error" id="contentError" data-i18n="submit.form.errors.content" hidden>Description must be 15–5000 characters.</span>
+            </div>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend data-i18n="submit.form.attachments.legend">Attachments</legend>
+          <div class="field">
+            <label for="files" data-i18n="submit.form.attachments.uploadLabel">Upload files (optional)</label>
+            <input id="files" name="files" type="file" multiple
+              accept=".pdf,.jpg,.jpeg,.png,.txt,.doc,.docx,.xls,.xlsx" />
+              
+            <p class="hint" data-i18n="submit.form.attachments.hint">Max size and type limits may apply. Files are
+              sanitized server-side.</p>
+              <span class="error" id="filesError" data-i18n="submit.form.errors.files" hidden>Invalid file(s). Only allowed types & ≤5MB.</span>
+          </div>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend data-i18n="submit.form.personal.legend">Personal details (optional)</legend>
+          <div class="field">
+            <label for="govid" data-i18n="submit.form.personal.govidLabel">Government ID number</label>
+            <input id="govid" name="govid" type="text" inputmode="numeric" autocomplete="off"
+              data-i18n-placeholder="submit.form.personal.govidPlaceholder" placeholder="Optional" pattern=".{14}" />
+
+            <span class="error" id="govidError" hidden>Enter 14 digits.</span>
+    </div>
+          </div>
+          <div class="field">
+            <label for="fullname" data-i18n="submit.form.personal.fullnameLabel">Full Name</label>
+            <input id="fullname" name="fullname" type="text" autocomplete="off"
+              data-i18n-placeholder="submit.form.personal.fullnamePlaceholder" placeholder="Optional" />
+              <span class="error" id="fullnameError" data-i18n="submit.form.errors.fullname" hidden>Only letters and spaces, 2–100 chars.</span>
+          </div>
+          
+          <div class="field">
+            <label for="phone" data-i18n="submit.form.personal.phoneLabel">Phone number</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="off"
+              data-i18n-placeholder="submit.form.personal.phonePlaceholder" placeholder="Optional" />
+              <span class="error" id="phoneError" data-i18n="submit.form.errors.phone" hidden>Enter a valid phone number.</span>
+          </div>
+        </fieldset>
+
+        <fieldset class="fieldset captcha-fset">
+  <legend>
+    <span data-i18n="submit.form.cap.legend">Captcha</span>
+    <span aria-hidden="true" class="required-astrisk">*</span>
+  </legend>
+
+          <div class="field">
+            <cap-widget id="cap" data-cap-api-endpoint="/cap/"
+              data-cap-i18n-key-verifying-label="submit.form.cap.verifying"
+              data-cap-i18n-key-initial-state="submit.form.cap.initial"
+              data-cap-i18n-key-solved-label="submit.form.cap.solved"
+              data-cap-i18n-key-error-label="submit.form.cap.error"
+              data-cap-i18n-key-wasm-disabled="submit.form.cap.wasmDisabled"></cap-widget>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button class="btn primary" type="submit" data-i18n="submit.form.actions.submit">Submit securely</button>
+          <button class="btn ghost" type="button"data-i18n="submit.form.actions.cancel"  onclick="window.location.href='/index.html'">Cancel</a>
+        </div>
+
+        <p class="notice" data-i18n="submit.form.notice">For maximum privacy, submit via Tor Browser. Avoid work or home
+          networks.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+
+
+    <!-- Language Switch -->
+    <div class="lang-switch" dir="ltr">
+      <input type="checkbox" id="lang-toggle"
+        onclick="loadTranslations(document.getElementById('lang-toggle').checked ? 'en' : 'ar');" />
+      <label for="lang-toggle">
+        <span class="lang-label en">AR</span>
+        <span class="lang-label ar">EN</span>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <p class="muted copyright" data-i18n="index.footer.copyright"></p>
+  </footer>
+
+</body>
+
+</html>

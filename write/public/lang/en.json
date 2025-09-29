@@ -1,0 +1,127 @@
+{
+  "index": {
+    "site": {
+      "title": "Secure Reporting Portal",
+      "brand": "Blaghak"
+    },
+    "nav": {
+      "skip": "Skip to content",
+      "home": "Home",
+      "submit": "Submit"
+    },
+    "hero": {
+      "title": "Your safety comes first.",
+      "lead": "This portal accepts confidential reports. For the strongest anonymity, use our service via Tor or I2P Browser and avoid uploading documents that may contain identifying metadata.",
+      "start": "Start a submission",
+      "notice": "Using the clearnet may reveal network information. Prefer Tor or I2P when possible."
+    },
+    "before": {
+      "title": "Before you begin",
+      "points": [
+        "Use a trusted device and network.",
+        "Consider removing metadata from files before upload.",
+        "Do not share personal identifiers unless necessary."
+      ]
+    },
+    "how": {
+      "title": "How it works",
+      "steps": [
+        "Click \"Start a submission\".",
+        "Fill the form and optionally attach files.",
+        "Submit."
+      ]
+    },
+    "footer": {
+      "copyright": "© 2025 Blaghak"
+    }
+  },
+  "submit": {
+    "site": {
+      "brand": "Blaghak"
+    },
+    "nav": {
+      "skip": "Skip to content",
+      "home": "Home",
+      "submit": "Submit"
+    },
+    "form": {
+      "title": "Submit a confidential report",
+      "requiredNote": "Fields marked with ",
+      "requiredNoteSuffix": "are required.",
+      "reportDetails": {
+        "legend": "Report details",
+        "regionLabel": "Region",
+        "regionPlaceholder": "Choose…",
+        "regions": [
+          "Cairo",
+          "Alexandria",
+          "Giza",
+          "Port Said",
+          "Suez",
+          "Damietta",
+          "Dakahlia",
+          "Sharqia",
+          "Kafr El Sheikh",
+          "Gharbia",
+          "Monufia",
+          "Qalyubia",
+          "Beheira",
+          "Ismailia",
+          "Minya",
+          "Beni Suef",
+          "Faiyum",
+          "Asyut",
+          "Sohag",
+          "Qena",
+          "Luxor",
+          "Aswan",
+          "Red Sea",
+          "New Valley",
+          "Matrouh",
+          "North Sinai",
+          "South Sinai"
+        ],
+        "addressLabel": "Address",
+        "addressPlaceholder": "Street, neighborhood, or nearest landmark",
+        "descriptionLabel": "Description",
+        "descriptionPlaceholder": "Provide as much detail as safely possible. Avoid personal identifiers if anonymity is required."
+      },
+      "attachments": {
+        "legend": "Attachments",
+        "uploadLabel": "Upload files (optional)",
+        "hint": "Max size: 30MB"
+      },
+      "personal": {
+        "legend": "Personal details (optional)",
+        "govidLabel": "Government ID number",
+        "govidPlaceholder": "Optional",
+        "fullnameLabel": "Full Name",
+        "fullnamePlaceholder": "Optional",
+        "phoneLabel": "Phone number",
+        "phonePlaceholder": "Optional"
+      },
+      "actions": {
+        "submit": "Submit securely",
+        "cancel": "Cancel"
+      },
+      "cap": {
+        "legend": "Captcha",
+        "verifying": "Verifying...",
+        "initial": "I'm a human",
+        "solved": "I'm a human",
+        "error": "Error",
+        "wasmDisabled": "Enable WASM for significantly faster solving"
+      },
+      "errors": {
+        "region": "Please choose a region.",
+        "address": "Address must be at least 3 characters.",
+        "content": "Description must be 15–5000 characters.",
+        "files": "Invalid file(s). Only allowed types & ≤5MB.",
+        "govid": "Enter 14 digits.",
+        "fullname": "Only letters and spaces, 2–100 chars.",
+        "phone": "Enter a valid phone number."
+      },
+      "notice": "For maximum privacy, submit via Tor or I2P Browser. Avoid work or home networks."
+    }
+  }
+}
